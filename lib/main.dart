@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'pages/login_page.dart';
+import 'screens/loading_screen.dart';
 import 'screens/main_shell.dart';
 
 void main() async {
@@ -15,7 +16,7 @@ class TvShowApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Raesa TV Shows Tracker',
+      title: 'TV Shows Tracker',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: const Color(0xFF0E1113),
@@ -31,7 +32,7 @@ class TvShowApp extends StatelessWidget {
   }
 }
 
-/// Cek apakah user sudah login, arahkan ke halaman yang sesuai
+/// Mengecek status login di SharedPreferences dan meneruskan ke LoadingScreen
 class SplashRouter extends StatefulWidget {
   const SplashRouter({super.key});
 
@@ -40,6 +41,9 @@ class SplashRouter extends StatefulWidget {
 }
 
 class _SplashRouterState extends State<SplashRouter> {
+  bool _isLoggedIn = false;
+  bool _checked = false;
+
   @override
   void initState() {
     super.initState();
@@ -48,22 +52,29 @@ class _SplashRouterState extends State<SplashRouter> {
 
   Future<void> _checkAuth() async {
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('token') ?? '';
+    final token = prefs.getString('token')?.trim() ?? '';
     if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => token.isNotEmpty ? const MainShell() : const LoginPage(),
-      ),
-    );
+    setState(() {
+      _isLoggedIn = token.isNotEmpty;
+      _checked = true;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: CircularProgressIndicator(color: Colors.amber),
-      ),
+    if (!_checked) {
+      return const Scaffold(
+        backgroundColor: Color(0xFF0E1113),
+        body: Center(
+          child: CircularProgressIndicator(color: Colors.amber),
+        ),
+      );
+    }
+
+    return LoadingScreen(
+      duration: const Duration(milliseconds: 2200),
+      nextBuilder: () =>
+          _isLoggedIn ? const MainShell() : const LoginPage(),
     );
   }
 }

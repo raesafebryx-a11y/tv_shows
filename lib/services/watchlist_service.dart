@@ -1,7 +1,5 @@
 import 'dart:convert';
-
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../models/saved_series_model.dart';
 import '../models/watch_list_model.dart';
 

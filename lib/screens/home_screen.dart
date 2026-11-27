@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../models/tv_show.dart';
 import 'detail_screen.dart';
@@ -12,6 +13,7 @@ class CustomerVideoItem {
   final bool isPremium;
   final String price;
   final String description;
+  final String videoUrl;
 
   const CustomerVideoItem({
     required this.id,
@@ -22,6 +24,7 @@ class CustomerVideoItem {
     required this.isPremium,
     this.price = 'Gratis',
     required this.description,
+    this.videoUrl = '',
   });
 }
 
@@ -43,305 +46,175 @@ class HomeScreen extends StatelessWidget {
     required this.onLoadMore,
   });
 
-  // Daftar video ulasan pelanggan yang lebih banyak (campuran Gratis dan Berbayar/VIP)
+  static const Duration _previewDuration = Duration(minutes: 2, seconds: 30);
+
+  // Video pilihan gratis dan VIP yang diputar sebagai preview di aplikasi.
   static const List<CustomerVideoItem> _customerVideos = [
     CustomerVideoItem(
       id: 'v1',
-      customerName: 'Rian Pratama',
-      showTitle: 'Review Jujur: The Last of Us',
-      thumbnailUrl: 'https://static.tvmaze.com/uploads/images/medium_landscape/444/1111710.jpg',
-      duration: '04:15',
+      customerName: 'Nickelodeon Bahasa',
+      showTitle: 'SpongeBob Bahasa Indonesia',
+      thumbnailUrl: 'https://i.ytimg.com/vi/latubAUbE0U/hqdefault.jpg',
+      duration: 'Preview 2:30',
       isPremium: false,
       description:
-          'Pembahasan lengkap tanpa spoiler tentang episode 1 sampai 3.',
+          'Kompilasi SpongeBob berbahasa Indonesia dari kanal Nickelodeon Bahasa.',
+      videoUrl: 'https://www.youtube.com/watch?v=latubAUbE0U',
     ),
     CustomerVideoItem(
       id: 'v2',
-      customerName: 'Nadia Safitri',
-      showTitle: 'Teori Rahasia & Ending Dark',
-      thumbnailUrl: 'https://static.tvmaze.com/uploads/images/medium_landscape/137/344333.jpg',
-      duration: '12:40',
+      customerName: 'Muse ID dub TV',
+      showTitle: 'Maraton Doraemon Bahasa Indonesia',
+      thumbnailUrl: 'https://i.ytimg.com/vi/emGF4ICCyos/hqdefault.jpg',
+      duration: 'Preview 2:30',
       isPremium: true,
       price: 'Rp 15.000',
-      description: 'Video eksklusif membedah garis waktu dan silsilah keluarga secara detail.',
+      description:
+          'Maraton Doraemon berbahasa Indonesia dari kanal Muse ID dub TV.',
+      videoUrl: 'https://www.youtube.com/watch?v=emGF4ICCyos',
     ),
     CustomerVideoItem(
       id: 'v3',
-      customerName: 'Dimas Saputra',
-      showTitle: 'Top 5 Serial Sci-Fi Wajib Tonton',
-      thumbnailUrl: 'https://static.tvmaze.com/uploads/images/medium_landscape/204/510397.jpg',
-      duration: '06:20',
+      customerName: 'Upin & Ipin TV',
+      showTitle: 'Upin & Ipin Musim 19',
+      thumbnailUrl: 'https://i.ytimg.com/vi/tbDXe85WrxY/hqdefault.jpg',
+      duration: 'Preview 2:30',
       isPremium: false,
-      description:
-          'Rekomendasi serial bertema luar angkasa dan masa depan terbaik.',
-    ),
-    CustomerVideoItem(
-      id: 'v4',
-      customerName: 'Alya Putri',
-      showTitle: 'Behind The Scene & Easter Eggs',
-      thumbnailUrl: 'https://static.tvmaze.com/uploads/images/medium_landscape/421/1054822.jpg',
-      duration: '18:05',
-      isPremium: true,
-      price: 'Rp 25.000',
-      description:
-          'Kumpulan detail tersembunyi yang jarang disadari penonton biasa.',
-    ),
-    CustomerVideoItem(
-      id: 'v5',
-      customerName: 'Budi Santoso',
-      showTitle: 'Analisis Karakter Walter White',
-      thumbnailUrl:
-          'https://static.tvmaze.com/uploads/images/medium_landscape/0/240.jpg',
-      duration: '09:50',
-      isPremium: false,
-      description:
-          'Bagaimana transformasi psikologis terjadi dari guru kimia biasa.',
-    ),
-    CustomerVideoItem(
-      id: 'v6',
-      customerName: 'Siti Rahma',
-      showTitle: 'Bedah Alur Cerita Succession',
-      thumbnailUrl: 'https://static.tvmaze.com/uploads/images/medium_landscape/396/991753.jpg',
-      duration: '14:20',
-      isPremium: true,
-      price: 'Rp 20.000',
-      description: 'Strategi bisnis dan intrik keluarga konglomerat media paling ikonik.',
-    ),
-    CustomerVideoItem(
-      id: 'v7',
-      customerName: 'Kevin Wijaya',
-      showTitle: 'Rekomendasi Anime & Live Action',
-      thumbnailUrl: 'https://static.tvmaze.com/uploads/images/medium_landscape/457/1144023.jpg',
-      duration: '07:30',
-      isPremium: false,
-      description: 'Perbandingan adaptasi serial yang sukses besar tahun ini.',
+      description: 'Episode Upin & Ipin Musim 19 dari kanal Upin & Ipin TV.',
+      videoUrl: 'https://www.youtube.com/watch?v=tbDXe85WrxY',
     ),
   ];
 
-  void _handleVideoTap(BuildContext context, CustomerVideoItem video) {
-    if (video.isPremium) {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E2228),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: Row(
-            children: const [
-              Icon(Icons.workspace_premium, color: Colors.amber),
-              SizedBox(width: 8),
-              Text(
-                'Konten Eksklusif VIP',
-                style: TextStyle(color: Colors.white, fontSize: 18),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                video.showTitle,
-                style: const TextStyle(
-                  color: Colors.amber,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Oleh: ${video.customerName}',
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                video.description,
-                style: const TextStyle(color: Colors.grey, fontSize: 13),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.black26,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: Colors.amber.withValues(alpha: 0.4),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Biaya Akses:',
-                      style: TextStyle(color: Colors.white70),
-                    ),
-                    Text(
-                      video.price,
-                      style: const TextStyle(
-                        color: Colors.amber,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+  Future<void> _handleVideoTap(
+    BuildContext context,
+    CustomerVideoItem video,
+  ) async {
+    if (!video.isPremium) {
+      await _playVideo(context, video);
+      return;
+    }
+
+    final shouldPlay = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E2228),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: const [
+            Icon(Icons.workspace_premium, color: Colors.amber),
+            SizedBox(width: 8),
+            Text(
+              'Konten Eksklusif VIP',
+              style: TextStyle(color: Colors.white, fontSize: 18),
             ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.amber,
-                foregroundColor: Colors.black,
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              video.showTitle,
+              style: const TextStyle(
+                color: Colors.amber,
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
               ),
-              onPressed: () {
-                Navigator.pop(ctx);
-                _openVideoPlayerModal(context, video, isUnlocked: true);
-              },
-              child: const Text(
-                'Buka Akses Sekarang',
-                style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Oleh: ${video.customerName}',
+              style: const TextStyle(color: Colors.white70, fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              video.description,
+              style: const TextStyle(color: Colors.grey, fontSize: 13),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.black26,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.amber.withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Biaya Akses:',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                  Text(
+                    video.price,
+                    style: const TextStyle(
+                      color: Colors.amber,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
-      );
-    } else {
-      _openVideoPlayerModal(context, video, isUnlocked: false);
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.amber,
+              foregroundColor: Colors.black,
+            ),
+            onPressed: () {
+              Navigator.pop(ctx, true);
+            },
+            child: const Text(
+              'Tonton Preview 2:30',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (shouldPlay == true && context.mounted) {
+      await _playVideo(context, video);
     }
   }
 
-  void _openVideoPlayerModal(
-    BuildContext context,
-    CustomerVideoItem video, {
-    required bool isUnlocked,
-  }) {
-    showModalBottomSheet(
+  Future<void> _playVideo(BuildContext context, CustomerVideoItem video) async {
+    final videoUri = Uri.tryParse(video.videoUrl.trim());
+    String? videoId;
+    if (videoUri != null) {
+      final host = videoUri.host.toLowerCase();
+      if (host == 'youtu.be' && videoUri.pathSegments.isNotEmpty) {
+        videoId = videoUri.pathSegments.first;
+      } else if (host == 'youtube.com' || host.endsWith('.youtube.com')) {
+        videoId = videoUri.queryParameters['v'];
+      }
+    }
+    final validVideoId = videoId;
+    if (validVideoId == null || validVideoId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Tautan YouTube tidak valid.')),
+      );
+      return;
+    }
+
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: const Color(0xFF16191D),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: video.isPremium ? Colors.amber : Colors.green,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    isUnlocked ? 'VIP TERBUKA' : 'GRATIS',
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white70),
-                  onPressed: () => Navigator.pop(ctx),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.network(
-                      video.thumbnailUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          Container(color: Colors.black45),
-                    ),
-                    Container(color: Colors.black45),
-                    const Center(
-                      child: CircleAvatar(
-                        radius: 28,
-                        backgroundColor: Colors.amber,
-                        child: Icon(
-                          Icons.play_arrow_rounded,
-                          size: 38,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 10,
-                      left: 12,
-                      right: 12,
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.volume_up,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: LinearProgressIndicator(
-                              value: 0.35,
-                              backgroundColor: Colors.white24,
-                              color: Colors.amber,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            video.duration,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              video.showTitle,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Diunggah oleh ${video.customerName}',
-              style: const TextStyle(color: Colors.amber, fontSize: 13),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              video.description,
-              style: const TextStyle(color: Colors.white70, height: 1.4),
-            ),
-            const SizedBox(height: 20),
-          ],
+      builder: (_) => FractionallySizedBox(
+        heightFactor: 0.9,
+        child: _VideoPreviewSheet(
+          video: video,
+          videoId: validVideoId,
+          previewDuration: _previewDuration,
         ),
       ),
     );
@@ -358,7 +231,7 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Raesa TV Shows'),
+        title: const Text('TV Shows'),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(60),
           child: Padding(
@@ -382,70 +255,66 @@ class HomeScreen extends StatelessWidget {
       body: isLoading
           ? const Center(child: CircularProgressIndicator(color: Colors.amber))
           : CustomScrollView(
+              physics: const BouncingScrollPhysics(),
               slivers: [
-                // Bagian Video Ulasan Pelanggan Horizontal (Banyak Pilihan)
+                // Bagian video pilihan
                 SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(16, 16, 16, 10),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Video Ulasan Pelanggan',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
-                            Text(
-                              'Gratis & VIP',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.amber,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(
-                        height: 165,
-                        child: ListView.separated(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          scrollDirection: Axis.horizontal,
-                          itemCount: _customerVideos.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(width: 12),
-                          itemBuilder: (context, index) {
-                            final video = _customerVideos[index];
-                            return _CustomerVideoCard(
-                              video: video,
-                              onTap: () => _handleVideoTap(context, video),
-                            );
-                          },
-                        ),
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(16, 20, 16, 8),
-                        child: Text(
-                          'Katalog Serial TV',
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: const [
+                        Text(
+                          'Video Pilihan',
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
                         ),
+                        Text(
+                          'Preview 2:30 • Gratis & VIP',
+                          style: TextStyle(fontSize: 12, color: Colors.amber),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  sliver: SliverGrid(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      childAspectRatio: 1.05,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final video = _customerVideos[index];
+                      return _CustomerVideoCard(
+                        video: video,
+                        onTap: () => _handleVideoTap(context, video),
+                      );
+                    }, childCount: _customerVideos.length),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(16, 20, 16, 8),
+                    child: Text(
+                      'Katalog Serial TV',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
                       ),
-                    ],
+                    ),
                   ),
                 ),
 
-                // Bagian Grid Katalog Serial TV
+                // Bagian Grid Katalog Serial TV dengan efek Parallax
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
                   sliver: SliverGrid(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: crossAxisCount,
@@ -506,6 +375,312 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+/// Widget pembungkus gambar dengan efek Parallax vertikal saat scroll + pergeseran halus saat hover/drag
+class _ParallaxMedia extends StatefulWidget {
+  final String imageUrl;
+  final double parallaxFactor;
+  final Widget fallback;
+
+  const _ParallaxMedia({
+    required this.imageUrl,
+    this.parallaxFactor = 0.22,
+    required this.fallback,
+  });
+
+  @override
+  State<_ParallaxMedia> createState() => _ParallaxMediaState();
+}
+
+class _ParallaxMediaState extends State<_ParallaxMedia> {
+  final GlobalKey _imageKey = GlobalKey();
+  Offset _pointerOffset = Offset.zero;
+
+  void _updatePointer(Offset localPosition, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
+    final nx = ((localPosition.dx / size.width) - 0.5) * 2; // -1..1
+    final ny = ((localPosition.dy / size.height) - 0.5) * 2; // -1..1
+    setState(() {
+      _pointerOffset = Offset(nx * -8.0, ny * -8.0);
+    });
+  }
+
+  void _resetPointer() {
+    if (_pointerOffset != Offset.zero) {
+      setState(() => _pointerOffset = Offset.zero);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return MouseRegion(
+          onHover: (event) => _updatePointer(
+            event.localPosition,
+            Size(constraints.maxWidth, constraints.maxHeight),
+          ),
+          onExit: (_) => _resetPointer(),
+          child: Flow(
+            delegate: _ParallaxFlowDelegate(
+              scrollable: Scrollable.of(context),
+              itemContext: context,
+              imageKey: _imageKey,
+              parallaxFactor: widget.parallaxFactor,
+              extraOffset: _pointerOffset,
+            ),
+            children: [
+              Transform.scale(
+                scale: 1.24,
+                child: Image.network(
+                  widget.imageUrl,
+                  key: _imageKey,
+                  fit: BoxFit.cover,
+                  width: constraints.maxWidth,
+                  height: constraints.maxHeight,
+                  errorBuilder: (_, __, ___) => widget.fallback,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ParallaxFlowDelegate extends FlowDelegate {
+  final ScrollableState scrollable;
+  final BuildContext itemContext;
+  final GlobalKey imageKey;
+  final double parallaxFactor;
+  final Offset extraOffset;
+
+  _ParallaxFlowDelegate({
+    required this.scrollable,
+    required this.itemContext,
+    required this.imageKey,
+    required this.parallaxFactor,
+    required this.extraOffset,
+  }) : super(repaint: scrollable.position);
+
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints constraints) {
+    return BoxConstraints.tightFor(
+      width: constraints.maxWidth,
+      height: constraints.maxHeight,
+    );
+  }
+
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    final scrollableBox = scrollable.context.findRenderObject() as RenderBox?;
+    final itemBox = itemContext.findRenderObject() as RenderBox?;
+    if (scrollableBox == null || itemBox == null || !itemBox.attached) {
+      context.paintChild(0, transform: Matrix4.identity());
+      return;
+    }
+
+    final viewportDimension = scrollable.position.viewportDimension;
+    final scrollableRect = Offset.zero & scrollableBox.size;
+    final itemRect = itemBox.localToGlobal(Offset.zero, ancestor: scrollableBox) &
+        itemBox.size;
+
+    final itemCenterY = itemRect.center.dy - scrollableRect.top;
+    final normalizedPosition =
+        ((itemCenterY / (viewportDimension == 0 ? 1 : viewportDimension)) - 0.5) *
+            2.0;
+
+    final maxShift = itemRect.height * parallaxFactor;
+    final dy = (normalizedPosition * maxShift).clamp(-maxShift, maxShift);
+
+    final transform = Matrix4.identity()
+      ..translate(extraOffset.dx, dy + extraOffset.dy);
+
+    context.paintChild(0, transform: transform);
+  }
+
+  @override
+  bool shouldRepaint(_ParallaxFlowDelegate oldDelegate) {
+    return scrollable != oldDelegate.scrollable ||
+        parallaxFactor != oldDelegate.parallaxFactor ||
+        extraOffset != oldDelegate.extraOffset;
+  }
+}
+
+class _VideoPreviewSheet extends StatefulWidget {
+  final CustomerVideoItem video;
+  final String videoId;
+  final Duration previewDuration;
+
+  const _VideoPreviewSheet({
+    required this.video,
+    required this.videoId,
+    required this.previewDuration,
+  });
+
+  @override
+  State<_VideoPreviewSheet> createState() => _VideoPreviewSheetState();
+}
+
+class _VideoPreviewSheetState extends State<_VideoPreviewSheet> {
+  YoutubePlayerController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() {
+        _controller = YoutubePlayerController.fromVideoId(
+          videoId: widget.videoId,
+          autoPlay: true,
+          endSeconds: widget.previewDuration.inSeconds.toDouble(),
+          params: const YoutubePlayerParams(
+            interfaceLanguage: 'id',
+            showControls: true,
+            showFullscreenButton: false,
+            strictRelatedVideos: true,
+          ),
+        );
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller?.close();
+    super.dispose();
+  }
+
+  Widget _thumbnailOverlay({required bool loading, VoidCallback? onPlay}) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.network(
+          widget.video.thumbnailUrl,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Container(color: Colors.black45),
+        ),
+        Container(color: Colors.black45),
+        Center(
+          child: loading
+              ? const CircularProgressIndicator(color: Colors.amber)
+              : IconButton(
+                  onPressed: onPlay,
+                  icon: const Icon(
+                    Icons.play_circle_fill,
+                    color: Colors.amber,
+                    size: 56,
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPlayer() {
+    final controller = _controller;
+    if (controller == null) {
+      return AspectRatio(
+        aspectRatio: 16 / 9,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: _thumbnailOverlay(loading: true),
+        ),
+      );
+    }
+
+    return StreamBuilder<YoutubePlayerValue>(
+      stream: controller.stream,
+      initialData: controller.value,
+      builder: (context, snapshot) {
+        final value = snapshot.data;
+        final state = value?.playerState ?? PlayerState.unknown;
+        final showThumbnail =
+            state == PlayerState.unknown ||
+            state == PlayerState.unStarted ||
+            state == PlayerState.cued;
+
+        return AspectRatio(
+          aspectRatio: 16 / 9,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                YoutubePlayer(controller: controller, aspectRatio: 16 / 9),
+                if (showThumbnail)
+                  _thumbnailOverlay(
+                    loading: state != PlayerState.cued,
+                    onPlay: controller.playVideo,
+                  ),
+                if (value?.hasError == true)
+                  Container(
+                    color: Colors.black87,
+                    alignment: Alignment.center,
+                    child: const Text(
+                      'Video tidak dapat dimuat.',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  widget.video.showTitle,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close, color: Colors.white70),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _buildPlayer(),
+          const SizedBox(height: 12),
+          Text(
+            'Sumber: ${widget.video.customerName}',
+            style: const TextStyle(color: Colors.amber, fontSize: 13),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            widget.video.description,
+            style: const TextStyle(color: Colors.white70, height: 1.4),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Preview dibatasi ${widget.previewDuration.inMinutes} menit '
+            '${widget.previewDuration.inSeconds % 60} detik.',
+            style: const TextStyle(color: Colors.grey, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CustomerVideoCard extends StatelessWidget {
   final CustomerVideoItem video;
   final VoidCallback onTap;
@@ -519,7 +694,7 @@ class _CustomerVideoCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 230,
+          width: double.infinity,
           decoration: BoxDecoration(
             color: const Color(0xFF1E2228),
             borderRadius: BorderRadius.circular(12),
@@ -537,10 +712,10 @@ class _CustomerVideoCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.network(
-                      video.thumbnailUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
+                    _ParallaxMedia(
+                      imageUrl: video.thumbnailUrl,
+                      parallaxFactor: 0.18,
+                      fallback: Container(
                         color: Colors.black26,
                         child: const Icon(
                           Icons.video_library,
@@ -696,11 +871,10 @@ class _InteractiveShowCardState extends State<_InteractiveShowCard> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.network(
-                        widget.show.posterMedium,
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        errorBuilder: (_, __, ___) => const Center(
+                      _ParallaxMedia(
+                        imageUrl: widget.show.posterMedium,
+                        parallaxFactor: 0.24,
+                        fallback: const Center(
                           child: Icon(Icons.broken_image, size: 40),
                         ),
                       ),
